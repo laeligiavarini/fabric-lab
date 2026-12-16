@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "contracts_model"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a3eb8bb4-894a-8821-432c-b9b3d8192e55"
+  }
+}

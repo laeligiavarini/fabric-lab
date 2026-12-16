@@ -1,0 +1,79 @@
+table vw_spend
+	lineageTag: 2cb084ca-809e-40f2-b6a1-3b3a851facf6
+	sourceLineageTag: [dbo].[vw_spend]
+
+	column ministry
+		dataType: string
+		sourceProviderType: varchar(-1)
+		lineageTag: ba741320-e192-4ea0-b2ad-0f8b68190a35
+		sourceLineageTag: ministry
+		summarizeBy: none
+		sourceColumn: ministry
+
+		annotation SummarizationSetBy = Automatic
+
+	column vendor_name
+		dataType: string
+		sourceProviderType: varchar(-1)
+		lineageTag: 0ecd2e55-3703-49bb-8f0b-1e0ffbb36cd4
+		sourceLineageTag: vendor_name
+		summarizeBy: none
+		sourceColumn: vendor_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column contract_date
+		dataType: dateTime
+		formatString: General Date
+		sourceProviderType: date
+		lineageTag: 41c39e96-2ed4-4b00-8ebe-b4c0dfdecf1a
+		sourceLineageTag: contract_date
+		summarizeBy: none
+		sourceColumn: contract_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column contract_value
+		dataType: double
+		sourceProviderType: decimal(18, 2)
+		lineageTag: 4448ba9f-61c2-4c46-9f3a-66d2ee99639e
+		sourceLineageTag: contract_value
+		summarizeBy: sum
+		sourceColumn: contract_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column description_en
+		dataType: string
+		sourceProviderType: varchar(-1)
+		lineageTag: a713928b-a27a-4212-84a9-d2422ab1d479
+		sourceLineageTag: description_en
+		summarizeBy: none
+		sourceColumn: description_en
+
+		annotation SummarizationSetBy = Automatic
+
+	column contract_year
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: f6f4afe7-13f3-414a-8205-b48d3cee25ab
+		sourceLineageTag: contract_year
+		summarizeBy: none
+		sourceColumn: contract_year
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+	partition vw_spend = entity
+		mode: directLake
+		source
+			entityName: vw_spend
+			schemaName: dbo
+			expressionSource: DatabaseQuery
+
+	annotation PBI_ResultType = Table
+
