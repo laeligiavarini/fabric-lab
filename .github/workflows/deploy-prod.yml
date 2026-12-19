@@ -1,0 +1,52 @@
+name: Deploy to Prod
+
+on:
+  push:
+    branches: [main]
+    paths: ['fabric/**']
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+
+      - name: Deploy Dev to Prod
+        env:
+          PIPELINE_ID: ${{ vars.FABRIC_PIPELINE_ID }}
+        run: |
+          set -euo pipefail
+          API="https://api.fabric.microsoft.com/v1/deploymentPipelines/$PIPELINE_ID"
+          TOKEN=$(az account get-access-token --resource https://api.fabric.microsoft.com --query accessToken -o tsv)
+
+          STAGES=$(curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" "$API/stages")
+          SOURCE=$(echo "$STAGES" | jq -r '.value[] | select(.order==0) | .id')
+          TARGET=$(echo "$STAGES" | jq -r '.value[] | select(.order==1) | .id')
+
+          BODY=$(jq -n --arg s "$SOURCE" --arg t "$TARGET" --arg n "GitHub Actions run ${{ github.run_number }}" \
+            '{sourceStageId:$s, targetStageId:$t, note:$n}')
+
+          LOCATION=$(curl -sS --fail-with-body -D - -o /dev/null -X POST \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+            -d "$BODY" "$API/deploy" | grep -i '^location:' | awk '{print $2}' | tr -d '\r')
+
+          echo "Deployment started: $LOCATION"
+          for i in $(seq 1 30); do
+            sleep 10
+            STATUS=$(curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" "$LOCATION" | jq -r '.status')
+            echo "Status: $STATUS"
+            if [ "$STATUS" = "Succeeded" ]; then exit 0; fi
+            if [ "$STATUS" = "Failed" ]; then exit 1; fi
+          done
+          echo "Timed out"; exit 1
